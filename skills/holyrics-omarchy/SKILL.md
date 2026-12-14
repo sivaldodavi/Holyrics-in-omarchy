@@ -118,6 +118,11 @@ hyprctl configerrors
 
 ## Observações
 
+- **App do Holyrics no celular:** O Omarchy ativa o `ufw` por padrão. Libere a rede local para o celular conectar (o Holyrics usa portas fixas e dinâmicas):
+  ```bash
+  sudo ufw allow from 192.168.0.0/16 comment "Holyrics mobile app LAN"
+  ```
+
 - Janelas Holyrics são forçadas a serem opacas, sem blur e sem bloqueio de tela durante a projeção (`no_blur`, `opaque`, `no_dim`, `no_shadow`, `idle_inhibit = "always"`).
 
 - Janelas auxiliares com título em branco (`" "`) ficam flutuando; escondê-las automaticamente quebrou a inicialização.

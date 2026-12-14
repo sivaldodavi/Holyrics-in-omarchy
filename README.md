@@ -15,6 +15,7 @@ Este repositório documenta o processo completo, os problemas encontrados e como
 - [Arquivos de configuração](#arquivos-de-configuração)
 - [Como a projeção funciona agora](#como-a-projeção-funciona-agora)
 - [Script de instalação](#script-de-instalação)
+- [Conectar o App do Holyrics no celular (Firewall / UFW)](#conectar-o-app-do-holyrics-no-celular-firewall--ufw)
 - [Solução de problemas (troubleshooting)](#solução-de-problemas-troubleshooting)
 - [Observações e limitações](#observações-e-limitações)
 - [Fontes (ex.: Bebas Neue)](#fontes-ex-bebas-neue)
@@ -218,6 +219,22 @@ PRIMARY_OUTPUT=eDP-1 PROJECTOR_OUTPUT=HDMI-A-1 ./install.sh
 ```
 
 O script instala o GTK2 (se faltar), copia o ícone e cria a entrada desktop, configura as regras do Hyprland (incluindo `idle_inhibit = "always"` na projeção) e ajusta a escala do projetor. Revise-o antes de rodar.
+
+---
+
+## Conectar o App do Holyrics no celular (Firewall / UFW)
+
+O Omarchy vem com o firewall **UFW** ativo por padrão bloqueando conexões de entrada. Por isso, ao abrir o QR Code de conexão no Holyrics, o aplicativo no celular não consegue se conectar ao computador.
+
+Além disso, o Holyrics (`java`) abre portas fixas (`3777`, `3888`, `4888`, `28770` TCP e `3808`, `4808` UDP) **e** portas dinâmicas a cada inicialização. A forma mais prática e segura de liberar sem desativar o firewall para a internet é permitir conexões vindas apenas da sua rede local (LAN):
+
+```bash
+# Libera a faixa padrão de redes locais 192.168.x.x (ajuste se sua rede usar 10.x.x.x)
+sudo ufw allow from 192.168.0.0/16 comment "Holyrics mobile app LAN"
+sudo ufw status
+```
+
+> **Dica:** Para restringir ainda mais, use a sub-rede exata do seu Wi-Fi (veja com `ip -4 -brief addr show`, ex.: `192.168.18.0/24`). Certifique-se também de que o celular e o notebook estão no mesmo Wi-Fi e sem *Client/AP Isolation* ativado no roteador.
 
 ---
 

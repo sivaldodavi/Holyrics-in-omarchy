@@ -224,7 +224,7 @@ O script instala o GTK2 (se faltar), copia o ícone e cria a entrada desktop, co
 
 ## Conectar o App do Holyrics no celular (Firewall / UFW)
 
-O Omarchy vem com o firewall **UFW** ativo por padrão bloqueando conexões de entrada. Por isso, ao abrir o QR Code de conexão no Holyrics, o aplicativo no celular não consegue se conectar ao computador.
+O Omarchy vem com o firewall **UFW** ativo por padrão bloqueando conexões de entrada. Por isso, ao tentar conectar o aplicativo no celular, ele não consegue se comunicar com o computador.
 
 Além disso, o Holyrics (`java`) abre portas fixas (`3777`, `3888`, `4888`, `28770` TCP e `3808`, `4808` UDP) **e** portas dinâmicas a cada inicialização. A forma mais prática e segura de liberar sem desativar o firewall para a internet é permitir conexões vindas apenas da sua rede local (LAN):
 
@@ -234,7 +234,11 @@ sudo ufw allow from 192.168.0.0/16 comment "Holyrics mobile app LAN"
 sudo ufw status
 ```
 
-> **Dica:** Para restringir ainda mais, use a sub-rede exata do seu Wi-Fi (veja com `ip -4 -brief addr show`, ex.: `192.168.18.0/24`). Certifique-se também de que o celular e o notebook estão no mesmo Wi-Fi e sem *Client/AP Isolation* ativado no roteador.
+Depois de liberar o UFW, para conectar pelo celular (sem precisar depender do QR Code):
+1. No **App Holyrics (Android)**, vá em **Configurações → IP** (vai aparecer o IP para conectar).
+2. Certifique-se de que o celular e o notebook estão no mesmo Wi-Fi (sem *Client/AP Isolation* ativado no roteador).
+
+> **Dica:** Para restringir ainda mais o UFW, use a sub-rede exata do seu Wi-Fi (veja com `ip -4 -brief addr show`, ex.: `192.168.18.0/24`).
 
 ---
 

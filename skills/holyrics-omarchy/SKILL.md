@@ -118,7 +118,7 @@ hyprctl configerrors
 
 ## Observações
 
-- **App do Holyrics no celular:** O Omarchy ativa o `ufw` por padrão. Libere a rede local para o celular conectar (o Holyrics usa portas fixas e dinâmicas):
+- **App do Holyrics no celular:** O Omarchy ativa o `ufw` por padrão. Libere a rede local para o celular conectar (o Holyrics usa portas fixas e dinâmicas) e, no **App Holyrics (Android)**, acesse **Configurações → IP** se o QR Code não funcionar:
   ```bash
   sudo ufw allow from 192.168.0.0/16 comment "Holyrics mobile app LAN"
   ```

@@ -237,12 +237,16 @@ O script instala o GTK2, cria a entrada desktop, configura as regras Hyprland e 
 - **Janelas auxiliares 800x800 poluindo a área de trabalho**  
   São previews/controles do Holyrics com título vazio. Tentamos escondê-las automaticamente, mas quebrou a inicialização, então revertimos. Minimize/feche manualmente se precisar.
 
+- **Janela transparente/desfocada aparecendo**  
+  O Omarchy aplica blur/opacity globalmente. Adicionamos `no_blur = true` e `opaque = true` nas regras do Holyrics para evitar janelas semitransparentes/desfocadas.
+
 ---
 
 ## Observações e limitações
 
 - O setup assume que o projetor está conectado como `HDMI-A-1` em modo estendido. Se usar outra saída, ajuste `monitor = "HDMI-A-1"` em `holyrics.lua`.
 - As janelas auxiliares com título vazio ficam flutuando porque escondê-las automaticamente quebrou a inicialização. Uma abordagem mais segura (por tamanho ou via listener de eventos) pode ser adicionada no futuro.
+- Janelas Holyrics são forçadas a serem opacas e sem blur (`no_blur`, `opaque`) para evitar o efeito de transparência do Omarchy.
 - Vídeos AV1 podem exibir tela preta no Holyrics; converter para H.264/AAC pode ser necessário.
 
 

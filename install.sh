@@ -37,7 +37,7 @@ echo "==> Writing Hyprland window rules for Holyrics..."
 cat > "$HOLYRICS_LUA" <<'LUA'
 -- Holyrics é um app X11/Java; manter janelas flutuantes para o tiler
 -- do Hyprland não gerenciá-las (foi feito para WMs não-tiling).
-o.window("Holyrics", { float = true })
+o.window("Holyrics", { float = true, no_blur = true, opaque = true })
 
 -- Janelas de projeção vão para o projetor (HDMI-A-1) em fullscreen.
 o.window({ class = "Holyrics", title = "Presentation.*" }, {
@@ -46,6 +46,8 @@ o.window({ class = "Holyrics", title = "Presentation.*" }, {
   monitor = "HDMI-A-1",
   no_anim = true,
   no_focus = true,
+  no_blur = true,
+  opaque = true,
 })
 
 -- Janela de wallpaper/fundo da projeção também vai para o projetor.
@@ -55,6 +57,8 @@ o.window({ class = "Holyrics", title = "Wallpaper - Public" }, {
   monitor = "HDMI-A-1",
   no_anim = true,
   no_focus = true,
+  no_blur = true,
+  opaque = true,
 })
 LUA
 

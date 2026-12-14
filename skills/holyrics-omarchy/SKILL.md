@@ -120,6 +120,8 @@ hyprctl configerrors
 
 ## Observações
 
+- Janelas Holyrics são forçadas a serem opacas e sem blur (`no_blur`, `opaque`) para evitar transparência/desfoque do Omarchy.
+
 - Janelas auxiliares com título vazio ficam flutuando; escondê-las automaticamente quebrou a inicialização.
 - Vídeos AV1 podem exibir tela preta; converta para H.264/AAC.
 

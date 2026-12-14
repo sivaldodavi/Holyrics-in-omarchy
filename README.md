@@ -229,16 +229,17 @@ O Omarchy vem com o firewall **UFW** ativo por padrão bloqueando conexões de e
 Além disso, o Holyrics (`java`) abre portas fixas (`3777`, `3888`, `4888`, `28770` TCP e `3808`, `4808` UDP) **e** portas dinâmicas a cada inicialização. A forma mais prática e segura de liberar sem desativar o firewall para a internet é permitir conexões vindas apenas da sua rede local (LAN):
 
 ```bash
-# Libera a faixa padrão de redes locais 192.168.x.x (ajuste se sua rede usar 10.x.x.x)
+# Exemplo para redes 192.168.x.x (verifique sua faixa antes com: ip -4 -brief addr show)
+# Outras redes podem usar 10.0.0.0/8 ou 172.16.0.0/12
 sudo ufw allow from 192.168.0.0/16 comment "Holyrics mobile app LAN"
 sudo ufw status
 ```
 
-Depois de liberar o UFW, para conectar pelo celular (sem precisar depender do QR Code):
-1. No **App Holyrics (Android)**, vá em **Configurações → IP** (vai aparecer o IP para conectar).
-2. Certifique-se de que o celular e o notebook estão no mesmo Wi-Fi (sem *Client/AP Isolation* ativado no roteador).
+> **Importante:** O IP do computador e a faixa da rede **variam conforme o roteador/Wi-Fi** (nem todo mundo terá o mesmo IP ou faixa `192.168.x.x`). Sempre confira seu IP/sub-rede atual com `ip -4 -brief addr show` e, se quiser restringir mais a regra do UFW, libere apenas a sub-rede exata da sua interface (por exemplo, `192.168.18.0/24` ou `10.0.0.0/24`).
 
-> **Dica:** Para restringir ainda mais o UFW, use a sub-rede exata do seu Wi-Fi (veja com `ip -4 -brief addr show`, ex.: `192.168.18.0/24`).
+Depois de liberar o UFW, para conectar pelo celular (sem depender do QR Code):
+1. No **App Holyrics (Android)**, vá em **Configurações → IP** (vai aparecer o IP do servidor na rede atual para conectar).
+2. Certifique-se de que o celular e o notebook estão no mesmo Wi-Fi (sem *Client/AP Isolation* ativado no roteador).
 
 ---
 

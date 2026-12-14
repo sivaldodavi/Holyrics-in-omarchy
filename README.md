@@ -134,24 +134,22 @@ Arquivo `~/.config/hypr/holyrics.lua`:
 ```lua
 -- Holyrics é um app X11/Java; manter janelas flutuantes para o tiler
 -- do Hyprland não gerenciá-las (foi feito para WMs não-tiling).
-o.window("Holyrics", { float = true })
+o.window("Holyrics", { float = true, no_blur = true, opaque = true })
 
--- Janelas de projeção vão para o projetor (HDMI-A-1) em fullscreen.
-o.window({ class = "Holyrics", title = "Presentation.*" }, {
+-- Janelas de projeção e wallpaper vão para o projetor (HDMI-A-1) em fullscreen,
+-- sem roubar foco, sem blur/dim/sombra e impedindo a tela de apagar/bloquear.
+o.window({ class = "Holyrics", title = "^(Presentation.*|Wallpaper - Public)$" }, {
   float = true,
   fullscreen = true,
   monitor = "HDMI-A-1",
   no_anim = true,
   no_focus = true,
-})
-
--- Janela de wallpaper/fundo da projeção também vai para o projetor.
-o.window({ class = "Holyrics", title = "Wallpaper - Public" }, {
-  float = true,
-  fullscreen = true,
-  monitor = "HDMI-A-1",
-  no_anim = true,
-  no_focus = true,
+  no_blur = true,
+  opaque = true,
+  no_dim = true,
+  no_shadow = true,
+  idle_inhibit = "always",
+  ["hyprbars:no_bar"] = true,
 })
 ```
 
@@ -206,14 +204,20 @@ Resultado: a projeção cai no projetor em tela cheia, enquanto a janela de cont
 
 ## Script de instalação
 
-Um script `install.sh` está disponível em `examples/` (ou na raiz do repo) para automatizar os passos. Execute:
+O script `install.sh` está disponível na raiz do repo para automatizar os passos. Execute:
 
 ```bash
 chmod +x install.sh
 ./install.sh
 ```
 
-O script instala o GTK2, cria a entrada desktop, configura as regras Hyprland e ajusta a escala do projetor. Revise-o antes de rodar.
+Se as suas saídas de vídeo tiverem outros nomes, você pode sobrescrever via variáveis de ambiente:
+
+```bash
+PRIMARY_OUTPUT=eDP-1 PROJECTOR_OUTPUT=HDMI-A-1 ./install.sh
+```
+
+O script instala o GTK2 (se faltar), copia o ícone e cria a entrada desktop, configura as regras do Hyprland (incluindo `idle_inhibit = "always"` na projeção) e ajusta a escala do projetor. Revise-o antes de rodar.
 
 ---
 
@@ -235,7 +239,7 @@ O script instala o GTK2, cria a entrada desktop, configura as regras Hyprland e 
   Rode `hyprctl reload` e depois `hyprctl configerrors`, corrigindo as linhas apontadas.
 
 - **Janelas auxiliares 800x800 poluindo a área de trabalho**  
-  São previews/controles do Holyrics com título vazio. Tentamos escondê-las automaticamente, mas quebrou a inicialização, então revertimos. Minimize/feche manualmente se precisar.
+  São previews/controles do Holyrics cujo título no `hyprctl clients` aparece como um espaço (`" "`). Tentamos escondê-las automaticamente, mas isso quebrou a inicialização, então revertimos. Minimize/feche manualmente se precisar.
 
 - **Janela transparente/desfocada aparecendo**  
   O Omarchy aplica blur/opacity globalmente. Adicionamos `no_blur = true` e `opaque = true` nas regras do Holyrics para evitar janelas semitransparentes/desfocadas.
@@ -271,6 +275,6 @@ O arquivo da fonte está em `fonts/bebas-neue/` (licença OFL). Consulte `fonts/
 
 ## Referências
 
-- Hyprland Window Rules: https://wiki.hypr.land/Configuring/Window-Rules/
+- Hyprland Window Rules: https://wiki.hypr.land/Configuring/Basics/Window-Rules/
 - Omarchy: https://omarchy.org
 - Holyrics: https://www.holyrics.com

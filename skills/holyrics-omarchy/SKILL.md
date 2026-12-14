@@ -73,22 +73,20 @@ omarchy hyprland monitor scaling --monitor HDMI-A-1 1
 Criar `~/.config/hypr/holyrics.lua`:
 
 ```lua
-o.window("Holyrics", { float = true })
+o.window("Holyrics", { float = true, no_blur = true, opaque = true })
 
-o.window({ class = "Holyrics", title = "Presentation.*" }, {
+o.window({ class = "Holyrics", title = "^(Presentation.*|Wallpaper - Public)$" }, {
   float = true,
   fullscreen = true,
   monitor = "HDMI-A-1",
   no_anim = true,
   no_focus = true,
-})
-
-o.window({ class = "Holyrics", title = "Wallpaper - Public" }, {
-  float = true,
-  fullscreen = true,
-  monitor = "HDMI-A-1",
-  no_anim = true,
-  no_focus = true,
+  no_blur = true,
+  opaque = true,
+  no_dim = true,
+  no_shadow = true,
+  idle_inhibit = "always",
+  ["hyprbars:no_bar"] = true,
 })
 ```
 
@@ -120,9 +118,9 @@ hyprctl configerrors
 
 ## Observações
 
-- Janelas Holyrics são forçadas a serem opacas e sem blur (`no_blur`, `opaque`) para evitar transparência/desfoque do Omarchy.
+- Janelas Holyrics são forçadas a serem opacas, sem blur e sem bloqueio de tela durante a projeção (`no_blur`, `opaque`, `no_dim`, `no_shadow`, `idle_inhibit = "always"`).
 
-- Janelas auxiliares com título vazio ficam flutuando; escondê-las automaticamente quebrou a inicialização.
+- Janelas auxiliares com título em branco (`" "`) ficam flutuando; escondê-las automaticamente quebrou a inicialização.
 - Vídeos AV1 podem exibir tela preta; converta para H.264/AAC.
 
 

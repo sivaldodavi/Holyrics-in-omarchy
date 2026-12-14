@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Holyrics
+Comment=Agilidade, praticidade e organização na apresentação de letras e versículos
+Icon=holyrics
+Exec=/opt/Holyrics/Holyrics/jre/bin/java -Xmx800m -Xms800m -XX:MaxDirectMemorySize=512m -Dfile.encoding=UTF-8 -Dsun.java2d.d3d=false -jar /opt/Holyrics/Holyrics.jar
+Categories=AudioVideo;
+Keywords=projection,multimedia,videos,music,songs,worship
+StartupNotify=false
+Terminal=false
+Type=Application

@@ -1,28 +1,28 @@
 ---
 name: holyrics-omarchy
-description: Install and run Holyrics on Omarchy (Hyprland/Wayland), fixing XWayland primary output, GTK2 dependency, floating windows, and projection to a secondary monitor/projector. Use when setting up Holyrics on an Omarchy/Hyprland desktop.
+description: Instalar e rodar o Holyrics no Omarchy (Hyprland/Wayland), corrigindo saída primária do XWayland, dependência GTK2, janelas flutuantes e projeção em monitor/projetor secundário. Use ao configurar o Holyrics em um desktop Omarchy/Hyprland.
 ---
 
-# Holyrics on Omarchy
+# Holyrics no Omarchy
 
-This skill replicates a working setup of Holyrics on Omarchy (Hyprland, Wayland).
+Esta skill replica um setup funcional do Holyrics no Omarchy (Hyprland, Wayland).
 
-## When to use
+## Quando usar
 
-- Installing Holyrics on Omarchy.
-- Holyrics windows are tiled/misplaced under Hyprland.
-- Projection opens on the laptop panel instead of the projector.
-- JavaFX shows `no suitable pipeline found` / blank windows.
+- Instalar o Holyrics no Omarchy.
+- Janelas do Holyrics ficam tiled/desorganizadas no Hyprland.
+- A projeção abre no painel do notebook em vez do projetor.
+- JavaFX mostra `no suitable pipeline found` / janelas em branco.
 
-## Prerequisites
+## Pré-requisitos
 
-- Omarchy with Hyprland.
-- A secondary monitor/projector connected in **extended** mode.
-- Holyrics installer downloaded (`.run` / AppImage).
+- Omarchy com Hyprland.
+- Monitor/projetor secundário conectado em modo **estendido**.
+- Instalador do Holyrics baixado (`.run` / AppImage).
 
-## Steps
+## Passos
 
-### 1. Extract and install Holyrics
+### 1. Extrair e instalar o Holyrics
 
 ```bash
 cd ~/Downloads
@@ -31,16 +31,16 @@ cd squashfs-root
 ./AppRun --mode text --prefix /opt/Holyrics
 ```
 
-### 2. Install GTK2 (JavaFX 8 dependency)
+### 2. Instalar GTK2 (dependência do JavaFX 8)
 
 ```bash
 wget https://archive.archlinux.org/packages/g/gtk2/gtk2-2.24.33-5-x86_64.pkg.tar.zst -O /tmp/gtk2.pkg.tar.zst
 sudo pacman -U /tmp/gtk2.pkg.tar.zst
 ```
 
-### 3. Desktop entry
+### 3. Entrada no menu
 
-Create `~/.local/share/applications/holyrics.desktop`:
+Criar `~/.local/share/applications/holyrics.desktop`:
 
 ```ini
 [Desktop Entry]
@@ -52,9 +52,9 @@ Terminal=false
 Categories=AudioVideo;
 ```
 
-### 4. XWayland primary output
+### 4. Saída primária do XWayland
 
-In `~/.config/hypr/autostart.lua`:
+Em `~/.config/hypr/autostart.lua`:
 
 ```lua
 hl.on("hyprland.start", function()
@@ -62,15 +62,15 @@ hl.on("hyprland.start", function()
 end)
 ```
 
-### 5. Projector scale
+### 5. Escala do projetor
 
 ```bash
 omarchy hyprland monitor scaling --monitor HDMI-A-1 1
 ```
 
-### 6. Window rules
+### 6. Regras de janela
 
-Create `~/.config/hypr/holyrics.lua`:
+Criar `~/.config/hypr/holyrics.lua`:
 
 ```lua
 o.window("Holyrics", { float = true })
@@ -92,33 +92,33 @@ o.window({ class = "Holyrics", title = "Wallpaper - Public" }, {
 })
 ```
 
-Load it in `~/.config/hypr/hyprland.lua`:
+Carregar em `~/.config/hypr/hyprland.lua`:
 
 ```lua
 require("hypr.holyrics")
 ```
 
-### 7. Reload and validate
+### 7. Recarregar e validar
 
 ```bash
 hyprctl reload
 hyprctl configerrors
 ```
 
-## Verification
+## Verificação
 
-- Main window floats on `eDP-1`.
-- Starting a public projection creates `Presentation - Public` (and BG layers) on `HDMI-A-1` in fullscreen.
-- No config errors.
+- Janela principal flutuante em `eDP-1`.
+- Ao iniciar projeção pública, `Presentation - Public` (e camadas BG) aparecem em `HDMI-A-1` em fullscreen.
+- Sem erros de config.
 
-## Troubleshooting
+## Solução de problemas
 
-- Projection on wrong monitor: check exact titles with `hyprctl clients` and add missing patterns.
-- Blank windows: install GTK2.
-- AppImage fails: extract it first.
-- Projector image wrong size: set scale to 1.
+- Projeção no monitor errado: verifique títulos exatos com `hyprctl clients` e adicione padrões faltantes.
+- Janelas em branco: instale o GTK2.
+- AppImage não roda: extraia antes.
+- Imagem do projetor com tamanho errado: defina escala 1.
 
-## Notes
+## Observações
 
-- Auxiliary empty-title windows are left floating; auto-hiding them broke startup.
-- AV1 videos may show black; convert to H.264/AAC.
+- Janelas auxiliares com título vazio ficam flutuando; escondê-las automaticamente quebrou a inicialização.
+- Vídeos AV1 podem exibir tela preta; converta para H.264/AAC.

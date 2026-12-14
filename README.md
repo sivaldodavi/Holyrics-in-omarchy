@@ -1,88 +1,99 @@
-# Holyrics on Omarchy (Hyprland / Wayland)
+# Holyrics no Omarchy (Hyprland / Wayland)
 
-> Run **Holyrics** (a JavaFX/X11 presentation app) smoothly on **Omarchy** (Hyprland, Wayland), including **floating windows** and **projection to a secondary monitor/projector**.
+> Faça o **Holyrics** (app de apresentação em JavaFX/X11) funcionar bem no **Omarchy** (Hyprland, Wayland), com **janelas flutuantes** e **projeção em monitor/projetor secundário**.
 
-This repository documents a working setup and provides a reusable skill so others can replicate it.
-
----
-
-## Table of contents
-
-- [Environment](#environment)
-- [Problems we hit](#problems-we-hit)
-- [What we did (step by step)](#what-we-did-step-by-step)
-- [Configuration files](#configuration-files)
-- [How projection works now](#how-projection-works-now)
-- [Troubleshooting](#troubleshooting)
-- [Notes and limitations](#notes-and-limitations)
-- [References](#references)
+Este repositório documenta o processo completo, os problemas encontrados e como resolvê-los, além de uma skill replicável.
 
 ---
 
-## Environment
+## Sumário
 
-- **OS/Distro:** Arch Linux (Omarchy)
-- **WM:** Hyprland (Wayland)
-- **App:** Holyrics (Java 8 / JavaFX 8, shipped with its own JRE)
-- **Primary monitor:** `eDP-1` (1366x768, laptop panel)
-- **Secondary monitor/projector:** `HDMI-A-1` (800x600, BenQ PJ), connected in **extended** mode (not mirrored)
-- **Holyrics install path:** `/opt/Holyrics`
-- **Holyrics version tested:** v2.30.0
-
----
-
-## Problems we hit
-
-1. **FUSE missing (`libfuse.so.2`)**  
-   The downloaded Holyrics installer is an AppImage-style `.run`. Running it directly failed because `libfuse.so.2` was not available.
-
-2. **JavaFX needs GTK2 (`libgtk-x11-2.0.so.0`)**  
-   Holyrics uses JavaFX 8, which depends on GTK2. On a modern Arch system GTK2 is not installed by default, causing `no suitable pipeline found` / blank windows.
-
-3. **Tiling WM vs. non-tiling app**  
-   Holyrics was designed for non-tiling WMs. Under Hyprland, its windows get tiled, which breaks the expected layout and projection behavior.
-
-4. **Projection went to the wrong monitor**  
-   The projection (public screen) opened on the laptop panel instead of the projector. XWayland apps pick the "primary" output, which was not set correctly.
-
-5. **Wrong scale on the projector**  
-   The projector monitor defaulted to scale `2`, making the 800x600 projection logically 400x300 and visually wrong.
-
-6. **Auxiliary/empty windows clutter**  
-   Holyrics creates several auxiliary windows (800x800 previews/controls) with empty titles that float around and clutter the desktop. We tried to auto-hide them, but that broke app startup, so we reverted it (see [Notes](#notes-and-limitations)).
+- [Ambiente](#ambiente)
+- [Problemas encontrados e por quê](#problemas-encontrados-e-por-quê)
+- [Como chegamos às conclusões](#como-chegamos-às-conclusões)
+- [Passo a passo do que foi feito](#passo-a-passo-do-que-foi-feito)
+- [Arquivos de configuração](#arquivos-de-configuração)
+- [Como a projeção funciona agora](#como-a-projeção-funciona-agora)
+- [Script de instalação](#script-de-instalação)
+- [Solução de problemas (troubleshooting)](#solução-de-problemas-troubleshooting)
+- [Observações e limitações](#observações-e-limitações)
+- [Referências](#referências)
 
 ---
 
-## What we did (step by step)
+## Ambiente
 
-### 1. Extracted the AppImage instead of installing FUSE
+- **Sistema:** Arch Linux (Omarchy)
+- **Gerenciador de janelas:** Hyprland (Wayland)
+- **App:** Holyrics (Java 8 / JavaFX 8, com JRE embutido)
+- **Monitor principal:** `eDP-1` (1366x768, painel do notebook)
+- **Monitor secundário/projetor:** `HDMI-A-1` (800x600, BenQ PJ), conectado em modo **estendido** (não espelhado)
+- **Caminho de instalação:** `/opt/Holyrics`
+- **Versão testada:** Holyrics v2.30.0
+
+---
+
+## Problemas encontrados e por quê
+
+### 1. FUSE ausente (`libfuse.so.2`)
+O instalador baixado do Holyrics é no estilo AppImage (`.run`). Ao executar diretamente, falhava porque `libfuse.so.2` não estava disponível no sistema.
+
+### 2. JavaFX precisa do GTK2 (`libgtk-x11-2.0.so.0`)
+O Holyrics usa JavaFX 8, que depende do GTK2. No Arch moderno o GTK2 não vem instalado por padrão, causando `no suitable pipeline found` e janelas em branco.
+
+### 3. WM tiling vs. app não-tiling
+O Holyrics foi feito para gerenciadores não-tiling. No Hyprland, as janelas dele eram gerenciadas pelo tiler, quebrando o layout esperado e a projeção.
+
+### 4. Projeção ia para o monitor errado
+A tela pública (projeção) abria no painel do notebook em vez do projetor. Apps X11/XWayland escolhem a saída "primária", que não estava definida corretamente.
+
+### 5. Escala errada no projetor
+O monitor do projetor estava com escala `2` por padrão, fazendo a projeção de 800x600 ficar logicamente 400x300 e visualmente errada.
+
+### 6. Janelas auxiliares vazias (800x800) poluíam a área de trabalho
+O Holyrics cria várias janelas auxiliares (previews/controles) com título vazio que flutuavam e empilhavam. Tentamos escondê-las automaticamente, mas isso quebrou a inicialização do app, então revertimos (ver [Observações](#observações-e-limitações)).
+
+---
+
+## Como chegamos às conclusões
+
+1. **Identificamos a classe e os títulos das janelas** com `hyprctl clients` depois de abrir o Holyrics. A janela principal tem classe `Holyrics` e título `Holyrics é grátis - v2.30.0`; as de projeção começam com `Presentation -` e `Wallpaper - Public`.
+
+2. **Descobrimos que o XWayland escolhe a saída primária** observando que, sem definir primário, as janelas abriam no monitor errado. Definimos `eDP-1` como primário via `xrandr --output eDP-1 --primary`.
+
+3. **Ajustamos a escala do projetor** ao ver em `hyprctl monitors` que `HDMI-A-1` estava em scale `2`. Mudamos para `1`.
+
+4. **Criamos regras de janela** usando a sintaxe atual do Hyprland (Lua, via `o.window`), forçando float, fullscreen e monitor específico para as janelas de projeção. Validamos com `hyprctl reload` + `hyprctl configerrors`.
+
+5. **Testamos a projeção real** conectando o projetor e verificando em `hyprctl clients` que `Presentation - Public` abriu em `HDMI-A-1` com `fullscreen: 2`.
+
+6. **Tentamos esconder as janelas vazias** (title `^$`) enviando para `special:minimized`, mas isso quebrou a inicialização (a app não abria janela). Revertimos e documentamos a limitação.
+
+---
+
+## Passo a passo do que foi feito
+
+### 1. Extrair o AppImage em vez de instalar FUSE
 
 ```bash
 cd ~/Downloads
-# Extract the .run installer (AppImage) without FUSE
 ./Holyrics-linux-setup.run --appimage-extract
-```
-
-Then ran the extracted installer in text mode, installing to `/opt/Holyrics`:
-
-```bash
 cd squashfs-root
 ./AppRun --mode text --prefix /opt/Holyrics
 ```
 
-### 2. Installed GTK2 from the Arch Linux Archive
+### 2. Instalar GTK2 do Arch Linux Archive
 
 ```bash
-# Download gtk2 2.24.33-5 (Arch Linux Archive)
 wget https://archive.archlinux.org/packages/g/gtk2/gtk2-2.24.33-5-x86_64.pkg.tar.zst -O /tmp/gtk2.pkg.tar.zst
 sudo pacman -U /tmp/gtk2.pkg.tar.zst
 ```
 
-This provides `/usr/lib/libgtk-x11-2.0.so.0`, fixing JavaFX's pipeline.
+Isso fornece `/usr/lib/libgtk-x11-2.0.so.0`.
 
-### 3. Created a desktop entry and icons
+### 3. Criar entrada no menu e ícones
 
-`~/.local/share/applications/holyrics.desktop`:
+Arquivo `~/.local/share/applications/holyrics.desktop`:
 
 ```ini
 [Desktop Entry]
@@ -97,11 +108,11 @@ Terminal=false
 Type=Application
 ```
 
-Icons were placed in `~/.local/share/icons` (e.g. `holyrics.png`).
+Ícones em `~/.local/share/icons` (ex.: `holyrics.png`).
 
-### 4. Set the laptop panel as the XWayland primary output
+### 4. Definir painel do notebook como saída primária do XWayland
 
-In `~/.config/hypr/autostart.lua`:
+Em `~/.config/hypr/autostart.lua`:
 
 ```lua
 hl.on("hyprland.start", function()
@@ -109,26 +120,22 @@ hl.on("hyprland.start", function()
 end)
 ```
 
-This ensures X11/XWayland apps (Holyrics) open on the laptop panel by default.
-
-### 5. Fixed the projector scale
+### 5. Corrigir escala do projetor
 
 ```bash
 omarchy hyprland monitor scaling --monitor HDMI-A-1 1
 ```
 
-(Or set it in the monitor panel.) This makes the 800x600 projector use scale `1`.
+### 6. Adicionar regras de janela do Hyprland
 
-### 6. Added Hyprland window rules for Holyrics
-
-`~/.config/hypr/holyrics.lua`:
+Arquivo `~/.config/hypr/holyrics.lua`:
 
 ```lua
--- Holyrics is an X11/Java app; keep its windows floating so Hyprland's tiler
--- doesn't manage them (it was designed for non-tiling WMs).
+-- Holyrics é um app X11/Java; manter janelas flutuantes para o tiler
+-- do Hyprland não gerenciá-las (foi feito para WMs não-tiling).
 o.window("Holyrics", { float = true })
 
--- Projection windows go fullscreen on the projector (HDMI-A-1).
+-- Janelas de projeção vão para o projetor (HDMI-A-1) em fullscreen.
 o.window({ class = "Holyrics", title = "Presentation.*" }, {
   float = true,
   fullscreen = true,
@@ -137,7 +144,7 @@ o.window({ class = "Holyrics", title = "Presentation.*" }, {
   no_focus = true,
 })
 
--- Wallpaper/background projection window also goes to the projector.
+-- Janela de wallpaper/fundo da projeção também vai para o projetor.
 o.window({ class = "Holyrics", title = "Wallpaper - Public" }, {
   float = true,
   fullscreen = true,
@@ -147,90 +154,100 @@ o.window({ class = "Holyrics", title = "Wallpaper - Public" }, {
 })
 ```
 
-Loaded from `~/.config/hypr/hyprland.lua`:
+Carregar em `~/.config/hypr/hyprland.lua`:
 
 ```lua
 require("hypr.holyrics")
 ```
 
-### 7. Reloaded and validated
+### 7. Recarregar e validar
 
 ```bash
 hyprctl reload
-hyprctl configerrors   # should be empty
+hyprctl configerrors   # deve estar vazio
 ```
 
 ---
 
-## Configuration files
+## Arquivos de configuração
 
 ### `~/.config/hypr/holyrics.lua`
+Ver acima.
 
-See above.
-
-### `~/.config/hypr/autostart.lua` (relevant part)
-
+### `~/.config/hypr/autostart.lua` (trecho relevante)
 ```lua
 hl.on("hyprland.start", function()
   hl.exec_cmd("xrandr --output eDP-1 --primary")
 end)
 ```
 
-### `~/.config/hypr/hyprland.lua` (relevant line)
-
+### `~/.config/hypr/hyprland.lua` (linha relevante)
 ```lua
 require("hypr.holyrics")
 ```
 
 ---
 
-## How projection works now
+## Como a projeção funciona agora
 
-1. The main Holyrics window stays floating on `eDP-1`.
-2. When you start a **public projection**, Holyrics creates windows whose titles start with `Presentation -` (e.g. `Presentation - Public`, `Presentation - Video BG Layer 1`, `Presentation - Video BG Layer 1 - Color Base`).
-3. The window rules above match those titles and force them to:
+1. A janela principal do Holyrics fica flutuante em `eDP-1`.
+2. Ao iniciar uma projeção pública, o Holyrics cria janelas cujos títulos começam com `Presentation -` (ex.: `Presentation - Public`, `Presentation - Video BG Layer 1`, `Presentation - Video BG Layer 1 - Color Base`).
+3. As regras acima capturam esses títulos e forçam:
    - float,
-   - go fullscreen,
-   - open on `HDMI-A-1`,
-   - skip animation and not steal focus.
-4. The `Wallpaper - Public` window (background) is handled the same way.
+   - fullscreen,
+   - abertura em `HDMI-A-1`,
+   - sem animação e sem roubar foco.
+4. A janela `Wallpaper - Public` (fundo) é tratada igual.
 
-Result: the projection lands on the projector in fullscreen, while the control window remains on the laptop.
-
----
-
-## Troubleshooting
-
-- **Projection still opens on the laptop panel**  
-  Check the exact window title: `hyprctl clients | grep -i presentation`. If a new title pattern appears, add it to `holyrics.lua` (e.g. `title = "New Title.*"`).
-
-- **`no suitable pipeline found` / blank windows**  
-  GTK2 is missing. Install `gtk2` (see step 2).
-
-- **AppImage won't run (`libfuse.so.2`)**  
-  Extract it (`--appimage-extract`) and run the extracted installer, as in step 1.
-
-- **Projector image is tiny/huge**  
-  Check the monitor scale: `hyprctl monitors`. Set it to `1` for `HDMI-A-1`.
-
-- **Config errors after editing**  
-  Run `hyprctl reload` then `hyprctl configerrors` and fix the reported lines.
-
-- **Auxiliary 800x800 windows clutter the desktop**  
-  These are Holyrics previews/controls with empty titles. We tried auto-hiding them (sending to a special workspace), but that broke app startup, so it was reverted. Minimize/close them manually if needed.
+Resultado: a projeção cai no projetor em tela cheia, enquanto a janela de controle permanece no notebook.
 
 ---
 
-## Notes and limitations
+## Script de instalação
 
-- The setup assumes the projector is connected as `HDMI-A-1` in extended mode. If you use a different output, update `monitor = "HDMI-A-1"` in `holyrics.lua`.
-- The empty-title auxiliary windows are left floating because auto-hiding broke startup. A safer, more targeted approach (e.g. matching by size or via an event listener) could be added later.
-- AV1 videos may show a black screen in Holyrics; converting to H.264/AAC may be necessary.
+Um script `install.sh` está disponível em `examples/` (ou na raiz do repo) para automatizar os passos. Execute:
+
+```bash
+chmod +x install.sh
+./install.sh
+```
+
+O script instala o GTK2, cria a entrada desktop, configura as regras Hyprland e ajusta a escala do projetor. Revise-o antes de rodar.
 
 ---
 
-## References
+## Solução de problemas (troubleshooting)
+
+- **Projeção ainda abre no painel do notebook**  
+  Verifique o título exato da janela: `hyprctl clients | grep -i presentation`. Se aparecer um padrão novo, adicione em `holyrics.lua` (ex.: `title = "Novo Título.*"`).
+
+- **`no suitable pipeline found` / janelas em branco**  
+  GTK2 ausente. Instale conforme passo 2.
+
+- **AppImage não roda (`libfuse.so.2`)**  
+  Extraia-o (`--appimage-extract`) e rode o instalador extraído, como no passo 1.
+
+- **Imagem do projetor muito pequena/grande**  
+  Verifique a escala: `hyprctl monitors`. Defina `1` para `HDMI-A-1`.
+
+- **Erros de config após editar**  
+  Rode `hyprctl reload` e depois `hyprctl configerrors`, corrigindo as linhas apontadas.
+
+- **Janelas auxiliares 800x800 poluindo a área de trabalho**  
+  São previews/controles do Holyrics com título vazio. Tentamos escondê-las automaticamente, mas quebrou a inicialização, então revertimos. Minimize/feche manualmente se precisar.
+
+---
+
+## Observações e limitações
+
+- O setup assume que o projetor está conectado como `HDMI-A-1` em modo estendido. Se usar outra saída, ajuste `monitor = "HDMI-A-1"` em `holyrics.lua`.
+- As janelas auxiliares com título vazio ficam flutuando porque escondê-las automaticamente quebrou a inicialização. Uma abordagem mais segura (por tamanho ou via listener de eventos) pode ser adicionada no futuro.
+- Vídeos AV1 podem exibir tela preta no Holyrics; converter para H.264/AAC pode ser necessário.
+
+---
+
+## Referências
 
 - Hyprland Window Rules: https://wiki.hypr.land/Configuring/Window-Rules/
-- Omarchy docs: https://omarchy.org
+- Omarchy: https://omarchy.org
 - Holyrics: https://www.holyrics.com

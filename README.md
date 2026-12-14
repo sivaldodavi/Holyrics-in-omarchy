@@ -17,6 +17,7 @@ Este repositório documenta o processo completo, os problemas encontrados e como
 - [Script de instalação](#script-de-instalação)
 - [Solução de problemas (troubleshooting)](#solução-de-problemas-troubleshooting)
 - [Observações e limitações](#observações-e-limitações)
+- [Fontes (ex.: Bebas Neue)](#fontes-ex-bebas-neue)
 - [Referências](#referências)
 
 ---
@@ -243,6 +244,24 @@ O script instala o GTK2, cria a entrada desktop, configura as regras Hyprland e 
 - O setup assume que o projetor está conectado como `HDMI-A-1` em modo estendido. Se usar outra saída, ajuste `monitor = "HDMI-A-1"` em `holyrics.lua`.
 - As janelas auxiliares com título vazio ficam flutuando porque escondê-las automaticamente quebrou a inicialização. Uma abordagem mais segura (por tamanho ou via listener de eventos) pode ser adicionada no futuro.
 - Vídeos AV1 podem exibir tela preta no Holyrics; converter para H.264/AAC pode ser necessário.
+
+
+## Fontes (ex.: Bebas Neue)
+
+O Holyrics usa as fontes instaladas no sistema (via fontconfig). Para usar uma fonte personalizada (ex.: **Bebas Neue**), instale-a no usuário:
+
+```bash
+mkdir -p ~/.local/share/fonts/bebas-neue
+cp fonts/bebas-neue/BebasNeue-Regular.ttf ~/.local/share/fonts/bebas-neue/
+cp fonts/bebas-neue/BebasNeue-Regular.otf ~/.local/share/fonts/bebas-neue/
+fc-cache -f
+fc-list | grep -i bebas   # deve listar "Bebas Neue"
+```
+
+Depois, no Holyrics, selecione a fonte **Bebas Neue** nas configurações de texto/projeção. O JavaFX 8 (usado pelo Holyrics) lê as fontes via fontconfig, então basta a fonte estar instalada no sistema.
+
+O arquivo da fonte está em `fonts/bebas-neue/` (licença OFL). Consulte `fonts/bebas-neue/OFL.txt`.
+
 
 ---
 

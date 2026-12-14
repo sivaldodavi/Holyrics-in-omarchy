@@ -81,6 +81,17 @@ fi
 echo "==> Setting projector scale to 1..."
 omarchy hyprland monitor scaling --monitor HDMI-A-1 1 2>/dev/null || true
 
+echo "==> Installing Bebas Neue font (optional)..."
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -d "$SCRIPT_DIR/fonts/bebas-neue" ]; then
+  mkdir -p "$HOME/.local/share/fonts/bebas-neue"
+  cp "$SCRIPT_DIR/fonts/bebas-neue/"*.ttf "$SCRIPT_DIR/fonts/bebas-neue/"*.otf "$HOME/.local/share/fonts/bebas-neue/" 2>/dev/null || true
+  fc-cache -f
+  echo "Bebas Neue installed (if files present)."
+else
+  echo "Font files not found in repo; skipping."
+fi
+
 echo "==> Reloading Hyprland..."
 hyprctl reload
 echo "Config errors:"

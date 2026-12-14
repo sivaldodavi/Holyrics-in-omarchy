@@ -122,3 +122,18 @@ hyprctl configerrors
 
 - Janelas auxiliares com título vazio ficam flutuando; escondê-las automaticamente quebrou a inicialização.
 - Vídeos AV1 podem exibir tela preta; converta para H.264/AAC.
+
+
+## Fontes (ex.: Bebas Neue)
+
+O Holyrics usa fontes do sistema (fontconfig). Para usar uma fonte personalizada:
+
+```bash
+mkdir -p ~/.local/share/fonts/bebas-neue
+cp fonts/bebas-neue/BebasNeue-Regular.ttf ~/.local/share/fonts/bebas-neue/
+cp fonts/bebas-neue/BebasNeue-Regular.otf ~/.local/share/fonts/bebas-neue/
+fc-cache -f
+fc-list | grep -i bebas
+```
+
+Depois selecione a fonte no Holyrics. A fonte está em `fonts/bebas-neue/` (licença OFL).
